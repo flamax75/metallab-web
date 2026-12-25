@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'metallab-v1-2026-12-25-2';
+const CACHE_VERSION = 'metallab-v2-2026-12-25';
 const CORE_ASSETS = [
   './',
   './index.html',

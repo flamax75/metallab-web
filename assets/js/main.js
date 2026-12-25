@@ -12,6 +12,7 @@
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const introBackground = [document.querySelector('.site-header'), document.querySelector('main'), document.querySelector('.site-footer')].filter(Boolean);
   const menuBackground = [document.querySelector('main'), document.querySelector('.site-footer'), document.querySelector('.floating-actions'), document.querySelector('.install-prompt')].filter(Boolean);
+  let assembleVisibleTitles = () => {};
 
   if (body.classList.contains('intro-active')) introBackground.forEach((element) => { element.inert = true; });
 
@@ -28,6 +29,7 @@
     intro.classList.add('is-leaving');
     body.classList.remove('intro-active');
     introBackground.forEach((element) => { element.inert = false; });
+    window.setTimeout(assembleVisibleTitles, 80);
     window.setTimeout(() => {
       intro.hidden = true;
       video.pause();
@@ -116,6 +118,79 @@
     revealItems.forEach((item) => item.classList.add('is-visible'));
   }
 
+  const assemblyTitles = [...document.querySelectorAll('.assembly-title')];
+  const scatterPattern = [
+    [-34, -26, -8], [22, 38, 6], [42, -18, 9], [-18, 46, -5],
+    [30, 24, 7], [-42, 12, -9], [14, -42, 5], [-28, 30, 8]
+  ];
+
+  function splitTitleIntoLetters(title) {
+    const accessibleClone = title.cloneNode(true);
+    accessibleClone.querySelectorAll('br').forEach((lineBreak) => lineBreak.replaceWith(' '));
+    const accessibleText = accessibleClone.textContent.replace(/\s+/g, ' ').trim();
+    let letterIndex = 0;
+
+    function processNode(node) {
+      [...node.childNodes].forEach((child) => {
+        if (child.nodeType === Node.TEXT_NODE) {
+          const fragment = document.createDocumentFragment();
+          child.textContent.split(/(\s+)/).forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) {
+              fragment.append(document.createTextNode(' '));
+              return;
+            }
+            const word = document.createElement('span');
+            word.className = 'title-word';
+            word.setAttribute('aria-hidden', 'true');
+            [...part].forEach((character) => {
+              const letter = document.createElement('span');
+              const [x, y, rotation] = scatterPattern[letterIndex % scatterPattern.length];
+              letter.className = 'title-letter';
+              letter.style.setProperty('--letter-index', letterIndex);
+              letter.style.setProperty('--scatter-x', `${x}px`);
+              letter.style.setProperty('--scatter-y', `${y}px`);
+              letter.style.setProperty('--scatter-r', `${rotation}deg`);
+              letter.textContent = character;
+              word.append(letter);
+              letterIndex += 1;
+            });
+            fragment.append(word);
+          });
+          child.replaceWith(fragment);
+        } else if (child.nodeType === Node.ELEMENT_NODE && child.tagName !== 'BR') {
+          processNode(child);
+        }
+      });
+    }
+
+    title.setAttribute('aria-label', accessibleText);
+    processNode(title);
+  }
+
+  assemblyTitles.forEach(splitTitleIntoLetters);
+
+  if ('IntersectionObserver' in window && !reducedMotion) {
+    const titleObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.18 && !body.classList.contains('intro-active')) {
+          entry.target.classList.add('is-assembled');
+        } else if (!entry.isIntersecting) {
+          entry.target.classList.remove('is-assembled');
+        }
+      });
+    }, { threshold: [0, 0.18, 0.55], rootMargin: '-3% 0px -3% 0px' });
+    assemblyTitles.forEach((title) => titleObserver.observe(title));
+    assembleVisibleTitles = () => {
+      assemblyTitles.forEach((title) => {
+        const bounds = title.getBoundingClientRect();
+        if (bounds.bottom > 0 && bounds.top < window.innerHeight) title.classList.add('is-assembled');
+      });
+    };
+  } else {
+    assemblyTitles.forEach((title) => title.classList.add('is-assembled'));
+  }
+
   const words = [...document.querySelectorAll('.rotating-word')];
   words.forEach((word) => {
     const text = word.textContent;
@@ -124,6 +199,10 @@
       const span = document.createElement('span');
       span.className = 'letter';
       span.style.setProperty('--i', index);
+      const [x, y, rotation] = scatterPattern[index % scatterPattern.length];
+      span.style.setProperty('--scatter-x', `${x * .7}px`);
+      span.style.setProperty('--scatter-y', `${y * .7}px`);
+      span.style.setProperty('--scatter-r', `${rotation}deg`);
       span.textContent = character === ' ' ? '\u00a0' : character;
       word.append(span);
     });
