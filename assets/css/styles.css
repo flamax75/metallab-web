@@ -231,6 +231,33 @@ h2 { color: var(--dark); font-size: clamp(3rem, 8vw, 7.5rem); }
   .journal-grid { grid-template-columns: repeat(3, 1fr); }
 }
 
+@media (max-width: 47.99rem) {
+  h2 { font-size: clamp(2.55rem, 6.8vw, 6.375rem); }
+  .rotating-words { height: clamp(3rem, 9.35vw, 8.075rem); font-size: clamp(2.85rem, 9.35vw, 8.075rem); }
+  .hero { padding-top: calc(var(--header-h) + 2rem); padding-bottom: 4.5rem; }
+  .hero h1 { font-size: clamp(2.17rem, 5.95vw, 5.695rem); }
+  .hero__lead { margin-top: 1.35rem; }
+  .hero__actions { margin-top: 1.4rem; }
+  .industry-marquee__group { padding-top: .72rem; padding-bottom: .67rem; }
+  .about, .services, .contact { gap: 1.4rem 1.1rem; padding-top: 5.25rem; padding-bottom: 5.25rem; }
+  .about__principles { gap: .75rem; margin-top: 1.3rem; }
+  .principle { padding: 1.1rem; }
+  .service-list { gap: .75rem; margin-top: 1.75rem; }
+  .service { padding: 1.2rem; }
+  .contact__links, .contact__location { margin-top: 1.4rem; }
+  .legal-main { padding-top: calc(var(--header-h) + 3rem); padding-bottom: 4rem; }
+  .legal-main h1 { font-size: clamp(2.55rem, 7.65vw, 5.1rem); }
+  .legal-main h2 { margin-top: 2.25rem; }
+  .main-nav { align-content: center; padding: calc(var(--header-h) + .75rem) max(1.25rem, env(safe-area-inset-right)) max(1.25rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left)); }
+  .main-nav__meta { margin-bottom: 1.2rem; }
+  .main-nav a { min-width: 0; gap: .7rem; padding-block: .35rem; font-size: clamp(2rem, 11vw, 3.75rem); line-height: .96; }
+  .main-nav a:hover, .main-nav a:focus-visible { padding-left: 0; }
+  .floating-actions { right: max(.75rem, env(safe-area-inset-right)); bottom: max(.75rem, env(safe-area-inset-bottom)); gap: .45rem; }
+  .floating-action { width: 2.85rem; height: 2.85rem; }
+  .floating-action svg { width: 1.25rem; height: 1.25rem; }
+  .site-footer { padding-top: 1.5rem; padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+}
+
 @media (max-height: 43rem) {
   .main-nav { align-content: start; padding-top: calc(var(--header-h) + .75rem); }
   .main-nav__meta { margin-bottom: .75rem; }
