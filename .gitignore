@@ -1,0 +1,7 @@
+# Internal brand documentation (never publish)
+METALLAB_manual_identidad.pdf
+
+# Local development files
+.DS_Store
+Thumbs.db
+*.log
